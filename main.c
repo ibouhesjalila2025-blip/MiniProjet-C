@@ -1,7 +1,11 @@
-#include <stdio.h>
+/* =====================================================================
+ * main.c : point d'entree du jeu. Proprietaire : M1.
+ * ===================================================================== */
 
-int main()
+#include "menu.h"
+
+int main(void)
 {
-    printf("Hello GitHub!");
+    lancer_menu();   /* boucle du menu principal jusqu'a « Quitter » */
     return 0;
 }

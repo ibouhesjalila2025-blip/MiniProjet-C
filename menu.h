@@ -1,7 +1,35 @@
-void afficher_menu(void);                  // dessine les 6 options
-int  lire_choix_menu(void);                // retourne 1 à 6
-void afficher_regles(void);                // option 1
-void lancer_nouvelle_partie(void);         // option 2 : niveau 1, 3 vies, score 0
-void lancer_partie_chargee(void);          // option 3 : demande le nom, charge, joue
-void lancer_niveau_par_mot_de_passe(void); // option 4
-void afficher_game_over(void);             // écran GameOver puis retour au menu
+#ifndef MENU_H
+#define MENU_H
+
+#include "types.h"
+
+/** Boucle du menu principal, jusqu'a « Quitter ». Appelee par main. */
+void lancer_menu(void);
+
+/** Dessine les 6 options du menu. */
+void afficher_menu(void);
+
+/**
+ * @return choix du joueur, de 1 a 6
+ */
+int lire_choix(void);
+
+/** Option 1 : affiche les regles du jeu et les touches. */
+void afficher_regles(void);
+
+/**
+ * Ecran Game Over.
+ * @param partie [IN] partie terminee
+ */
+void afficher_gameover(const Partie *partie);
+
+/**
+ * Ecran de victoire (tous les niveaux termines) avec le score total.
+ * @param partie [IN] partie terminee
+ */
+void afficher_victoire(const Partie *partie);
+
+/** Option 6 : quitte le programme proprement. */
+void quitter(void);
+
+#endif

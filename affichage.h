@@ -1,12 +1,56 @@
-#include "type.h"
+#ifndef AFFICHAGE_H
+#define AFFICHAGE_H
 
+#include "types.h"
+
+/** Efface toute la console. */
 void effacer_ecran(void);
-void positionner_curseur(int colonne, int ligne);   // évite de tout redessiner, donc pas de clignotement
-void masquer_curseur(void);
-void definir_couleur(int texte, int fond);
-char caractere_pour_id(char id);                    // convertit un chiffre en caractère ANSI (config.h)
-void afficher_plateau(const Partie *partie);        // matrice + Snoopy + balle
-void afficher_infos(const Partie *partie);          // vies, score, niveau, aide des touches
-void afficher_timer(int temps_restant);             // compte à rebours ou barre de cases
-void afficher_message(const char *texte);           // « PAUSE », « Niveau terminé »...
-void afficher_mot_de_passe(const char *mdp);        // à la fin d'un niveau
+
+/**
+ * Place le curseur (evite de tout redessiner, donc pas de clignotement).
+ * @param p [IN] position a l'ecran (colonne = x, ligne = y)
+ */
+void positionner_curseur(Position p);
+
+/** Cache le curseur clignotant de la console. */
+void cacher_curseur(void);
+
+/**
+ * Change la couleur du texte et du fond.
+ * @param texte [IN] couleur du texte (COULEUR_...)
+ * @param fond  [IN] couleur du fond (COULEUR_...)
+ */
+void set_couleur(int texte, int fond);
+
+/**
+ * Convertit un type de case en caractere affichable (constantes CAR_... de config.h).
+ * @param type [IN] type de la case
+ * @return caractere a afficher
+ */
+unsigned char caractere_de_case(TypeCase type);
+
+/**
+ * Dessine le plateau : grille, Snoopy et balle.
+ * @param partie [IN] partie en cours
+ */
+void afficher_plateau(const Partie *partie);
+
+/**
+ * Affiche niveau, vies, score et temps restant.
+ * @param partie [IN] partie en cours
+ */
+void afficher_infos(const Partie *partie);
+
+/** Affiche l'aide des touches (construite a partir des TOUCHE_... de config.h). */
+void afficher_touches(void);
+
+/**
+ * Affiche le temps restant (compte a rebours ou cases de SEC_PAR_UNITE secondes).
+ * @param timer [IN] chronometre
+ */
+void afficher_timer(const Timer *timer);
+
+/** Affiche le message « PAUSE ». */
+void afficher_pause(void);
+
+#endif
