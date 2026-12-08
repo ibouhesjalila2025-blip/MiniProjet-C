@@ -8,25 +8,11 @@
 #include <string.h>
 #include "score.h"
 
-#ifdef _WIN32
-#include <conio.h>
-#endif
 
 /* Nombre maximum de lignes lues dans le fichier des scores. */
 #define MAX_SCORES 100
 /* Nombre de scores affiches dans le classement. */
 #define NB_SCORES_AFFICHES 10
-
-/* Attend l'appui sur une touche (sans ENTER sous Windows). */
-static void attendre_touche(void)
-{
-    printf("\nAppuyez sur une touche pour revenir au menu...\n");
-#ifdef _WIN32
-    _getch();
-#else
-    getchar();
-#endif
-}
 
 void init_score(Partie *partie)
 {
@@ -165,5 +151,5 @@ void afficher_scores(void)
     {
         printf("%2d. %-20s %6d\n", i + 1, tab[i].nom, tab[i].score);
     }
-    attendre_touche();
+    /* Pas d'attente ici : menu.c (option_scores) attend deja une touche. */
 }

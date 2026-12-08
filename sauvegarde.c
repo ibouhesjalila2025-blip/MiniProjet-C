@@ -176,10 +176,11 @@ int charger_partie(const char *nom_fichier, Partie *partie)
         fclose(f);
         return 0;
     }
-    /* 5. balle */
+    /* 5. balle (position -1,-1 = niveau sans balle, convention de jeu.c) */
     if (fscanf(f, "%d %d %d %d %d", &p.balle.position.ligne, &p.balle.position.colonne,
                &p.balle.dir_ligne, &p.balle.dir_colonne, &p.balle.gelee) != 5 ||
-        !position_ok(p.balle.position.ligne, p.balle.position.colonne) ||
+        !(position_ok(p.balle.position.ligne, p.balle.position.colonne) ||
+          (p.balle.position.ligne == -1 && p.balle.position.colonne == -1)) ||
         (p.balle.dir_ligne != -1 && p.balle.dir_ligne != 1) ||
         (p.balle.dir_colonne != -1 && p.balle.dir_colonne != 1))
     {
