@@ -30,18 +30,21 @@
 #define FICHIER_SCORES "scores.txt"
 
 /* ---- Caractères affichés (page de code 850) ----
- * Évitez les codes de contrôle 0x07, 0x08, 0x09, 0x0A et 0x0D :
- * la console les interprète (bip, tabulation, retour à la ligne...). */
+ * Utilisez uniquement des caractères VISIBLES : lettres, signes ASCII
+ * (0x21 à 0x7E) ou caractères graphiques (0x80 à 0xFE).
+ * Les codes inférieurs à 0x20 (0x01 à 0x1F) sont des codes de contrôle :
+ * le terminal de Windows 11 ne les dessine pas (case vide) et certains
+ * (0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0D...) décalent même la ligne. */
 #define CAR_VIDE ' '
-#define CAR_CASSABLE 0x06   /* pique */
-#define CAR_FLECHE 0x1A     /* fleche */
-#define CAR_PIEGE 0x05      /* trefle */
-#define CAR_INVINCIBLE 0x0F /* soleil */
-#define CAR_DISPARAIT 0xB2  /* bloc grise (0x0A est interdit) */
-#define CAR_POUSSABLE 0x16  /* barre */
-#define CAR_SNOOPY 0x01     /* visage */
-#define CAR_BALLE 0x0B      /* symbole male */
-#define CAR_OISEAU 0x0E     /* note de musique */
+#define CAR_CASSABLE 0xB1   /* ▒ trame claire */
+#define CAR_FLECHE 0xAF     /* » fleche */
+#define CAR_PIEGE 'X'       /* X (piege) */
+#define CAR_INVINCIBLE 0xDB /* █ bloc plein */
+#define CAR_DISPARAIT 0xB2  /* ▓ bloc grise */
+#define CAR_POUSSABLE 0xFE  /* ■ carre */
+#define CAR_SNOOPY 'S'      /* S (Snoopy) */
+#define CAR_BALLE 'o'       /* o (balle) */
+#define CAR_OISEAU '*'      /* * (oiseau) */
 
 /* ---- Couleurs de la console Windows (0 à 15) ---- */
 #define COULEUR_NOIR 0
