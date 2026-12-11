@@ -19,8 +19,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <ctype.h>
-#include <conio.h>          /* _kbhit, _getch              (Windows) */
-#include <windows.h>        /* Sleep, GetTickCount         (Windows) */
+#include <conio.h>   /* _kbhit, _getch              (Windows) */
+#include <windows.h> /* Sleep, GetTickCount         (Windows) */
 
 #include "jeu.h"
 #include "menu.h"
@@ -49,15 +49,14 @@ static int derniere_dc = 1;
  * prototype is changed).
  * --------------------------------------------------------------------- */
 static void redessiner(const Partie *partie);
-static int  grille_contient(const Niveau *niveau, TypeCase type);
+static int grille_contient(const Niveau *niveau, TypeCase type);
 static void preparer_niveau(Partie *partie, int avec_balle);
-static int  balle_tue_snoopy(const Partie *partie);
+static int balle_tue_snoopy(const Partie *partie);
 static void basculer_pause(Partie *partie);
 static void casser_devant(Partie *partie);
-static int  sauvegarder_et_quitter(Partie *partie);
+static int sauvegarder_et_quitter(Partie *partie);
 static void lire_nom(char *dest, int taille);
-
-
+static int confirmer_quitter(Partie *partie);
 /* ---------------------------------------------------------------------
  * initialiser_partie
  * Puts a game back to zero.
@@ -77,7 +76,6 @@ void initialiser_partie(Partie *partie)
 
     partie->etat = ETAT_MENU;
 }
-
 
 /* ---------------------------------------------------------------------
  * grille_contient
@@ -106,7 +104,6 @@ static int grille_contient(const Niveau *niveau, TypeCase type)
     return 0;
 }
 
-
 /* ---------------------------------------------------------------------
  * preparer_niveau
  * Gets everything ready to START a level (new level or restart):
@@ -128,11 +125,11 @@ static void preparer_niveau(Partie *partie, int avec_balle)
     }
     else
     {
-        partie->balle.position.ligne   = -1;     /* outside the board */
+        partie->balle.position.ligne = -1; /* outside the board */
         partie->balle.position.colonne = -1;
-        partie->balle.dir_ligne   = 1;
+        partie->balle.dir_ligne = 1;
         partie->balle.dir_colonne = 1;
-        partie->balle.gelee       = 1;           /* never moves */
+        partie->balle.gelee = 1; /* never moves */
     }
 
     init_timer(&partie->timer);
@@ -140,7 +137,6 @@ static void preparer_niveau(Partie *partie, int avec_balle)
     derniere_dl = 0;
     derniere_dc = 1;
 }
-
 
 /* ---------------------------------------------------------------------
  * nouvelle_partie
@@ -164,7 +160,7 @@ void nouvelle_partie(Partie *partie, int numero_niveau)
 
     if (!charger_niveau(&partie->niveau, numero_niveau))
     {
-        return;                       /* state stays ETAT_MENU */
+        return; /* state stays ETAT_MENU */
     }
 
     avec_balle = grille_contient(&partie->niveau, CASE_BALLE);
@@ -173,7 +169,6 @@ void nouvelle_partie(Partie *partie, int numero_niveau)
 
     partie->etat = ETAT_JEU;
 }
-
 
 /* ---------------------------------------------------------------------
  * jouer_partie
@@ -204,7 +199,7 @@ void jouer_partie(Partie *partie)
                 fin_de_partie(partie);
                 return;
             }
-            if (partie->etat != ETAT_JEU)     /* next level not found */
+            if (partie->etat != ETAT_JEU) /* next level not found */
             {
                 return;
             }
@@ -217,12 +212,16 @@ void jouer_partie(Partie *partie)
         }
         else if (resultat == RES_SAUVEGARDE)
         {
-            return;                           /* back to the menu */
+            return; /* back to the menu */
         }
         /* RES_VIE_PERDUE: just play the level again */
+        else if (resultat == RES_QUITTER)
+        {
+            partie->etat = ETAT_MENU; /* abandoned: back to the menu */
+            return;
+        }
     }
 }
-
 
 /* ---------------------------------------------------------------------
  * redessiner
@@ -249,7 +248,6 @@ static void redessiner(const Partie *partie)
     }
 }
 
-
 /* ---------------------------------------------------------------------
  * balle_tue_snoopy
  * Tells if the ball kills Snoopy right now: the ball exists, is on the
@@ -263,13 +261,12 @@ static int balle_tue_snoopy(const Partie *partie)
     {
         return 0;
     }
-    if (!case_valide(partie->balle.position))   /* level without ball */
+    if (!case_valide(partie->balle.position)) /* level without ball */
     {
         return 0;
     }
     return collision_balle_snoopy(&partie->balle, &partie->snoopy);
 }
-
 
 /* ---------------------------------------------------------------------
  * lancer_niveau
@@ -300,7 +297,7 @@ int lancer_niveau(Partie *partie)
     redessiner(partie);
 
     dernier_temps = partie->timer.temps_restant;
-    dernier_balle = GetTickCount();           /* time in milliseconds */
+    dernier_balle = GetTickCount(); /* time in milliseconds */
 
     for (;;)
     {
@@ -312,10 +309,9 @@ int lancer_niveau(Partie *partie)
         if (touche != 0)
         {
             resultat = traiter_touche(partie, touche);
-
-            if (resultat == RES_SAUVEGARDE)
+            if (resultat == RES_SAUVEGARDE || resultat == RES_QUITTER)
             {
-                return RES_SAUVEGARDE;
+                return resultat;
             }
             if (resultat == RES_MORT || balle_tue_snoopy(partie))
             {
@@ -338,12 +334,12 @@ int lancer_niveau(Partie *partie)
 
             if (temps_ecoule(&partie->timer))
             {
-                mort = 1;                     /* time over = lose a life */
+                mort = 1; /* time over = lose a life */
             }
             if (partie->timer.temps_restant != dernier_temps)
             {
                 dernier_temps = partie->timer.temps_restant;
-                a_redessiner = 1;             /* the clock changed */
+                a_redessiner = 1; /* the clock changed */
             }
 
             gerer_bloc_disparition(partie);
@@ -386,7 +382,6 @@ int lancer_niveau(Partie *partie)
     }
 }
 
-
 /* ---------------------------------------------------------------------
  * lire_touche
  * Reads a key WITHOUT waiting and WITHOUT ENTER.
@@ -410,22 +405,26 @@ int lire_touche(void)
 
     c = _getch();
 
-    if (c == 0 || c == 0xE0)             /* special key: read the 2nd code */
+    if (c == 0 || c == 0xE0) /* special key: read the 2nd code */
     {
         c = _getch();
         switch (c)
         {
-            case 72: return TOUCHE_HAUT;     /* arrow up    */
-            case 80: return TOUCHE_BAS;      /* arrow down  */
-            case 75: return TOUCHE_GAUCHE;   /* arrow left  */
-            case 77: return TOUCHE_DROITE;   /* arrow right */
-            default: return 0;               /* other special key: ignore */
+        case 72:
+            return TOUCHE_HAUT; /* arrow up    */
+        case 80:
+            return TOUCHE_BAS; /* arrow down  */
+        case 75:
+            return TOUCHE_GAUCHE; /* arrow left  */
+        case 77:
+            return TOUCHE_DROITE; /* arrow right */
+        default:
+            return 0; /* other special key: ignore */
         }
     }
 
     return tolower((unsigned char)c);
 }
-
 
 /* ---------------------------------------------------------------------
  * basculer_pause
@@ -447,7 +446,6 @@ static void basculer_pause(Partie *partie)
     }
 }
 
-
 /* ---------------------------------------------------------------------
  * casser_devant
  * Break key: if the square in front of Snoopy (in the last direction
@@ -459,7 +457,7 @@ static void casser_devant(Partie *partie)
 {
     Position devant;
 
-    devant.ligne   = partie->snoopy.position.ligne   + derniere_dl;
+    devant.ligne = partie->snoopy.position.ligne + derniere_dl;
     devant.colonne = partie->snoopy.position.colonne + derniere_dc;
 
     if (case_valide(devant) &&
@@ -468,7 +466,6 @@ static void casser_devant(Partie *partie)
         gerer_bloc_cassable(partie, devant);
     }
 }
-
 
 /* ---------------------------------------------------------------------
  * sauvegarder_et_quitter
@@ -487,7 +484,7 @@ static int sauvegarder_et_quitter(Partie *partie)
 
     if (!etait_en_pause)
     {
-        activer_pause(partie);                /* stop the clock */
+        activer_pause(partie); /* stop the clock */
     }
 
     effacer_ecran();
@@ -505,12 +502,48 @@ static int sauvegarder_et_quitter(Partie *partie)
 
     if (!etait_en_pause)
     {
-        desactiver_pause(partie);             /* start the clock again */
+        desactiver_pause(partie); /* start the clock again */
     }
     effacer_ecran();
     return RES_OK;
 }
 
+////////
+/* ---------------------------------------------------------------------
+ * confirmer_quitter
+ * Quit key: asks "Quit without saving ?". The timer is paused while
+ * the question is shown. If the player says no, the game goes on.
+ * Parameter: partie [IN/OUT] the running game.
+ * Returns: 1 if the player really wants to quit, 0 if not.
+ * --------------------------------------------------------------------- */
+static int confirmer_quitter(Partie *partie)
+{
+    int rep;
+    int etait_en_pause = jeu_en_pause(partie);
+
+    if (!etait_en_pause)
+    {
+        activer_pause(partie); /* stop the clock */
+    }
+
+    printf("\n  Quitter sans sauvegarder ? (o/n) ");
+    do
+    {
+        rep = tolower(_getch());
+    } while (rep != 'o' && rep != 'n');
+
+    if (rep == 'o')
+    {
+        return 1;
+    }
+
+    if (!etait_en_pause)
+    {
+        desactiver_pause(partie); /* start the clock again */
+    }
+    effacer_ecran();
+    return 0;
+}
 
 /* ---------------------------------------------------------------------
  * traiter_touche
@@ -543,10 +576,13 @@ int traiter_touche(Partie *partie, int touche)
     {
         return sauvegarder_et_quitter(partie);
     }
-
+    if (touche == TOUCHE_QUITTER)
+    {
+        return confirmer_quitter(partie) ? RES_QUITTER : RES_OK;
+    }
     if (jeu_en_pause(partie))
     {
-        return RES_OK;                        /* frozen */
+        return RES_OK; /* frozen */
     }
 
     if (touche == TOUCHE_CASSER)
@@ -555,18 +591,22 @@ int traiter_touche(Partie *partie, int touche)
         return RES_OK;
     }
 
-    if (touche == TOUCHE_HAUT)        dl = -1;
-    else if (touche == TOUCHE_BAS)    dl = +1;
-    else if (touche == TOUCHE_GAUCHE) dc = -1;
-    else if (touche == TOUCHE_DROITE) dc = +1;
-    else                              return RES_OK;   /* not a known key */
+    if (touche == TOUCHE_HAUT)
+        dl = -1;
+    else if (touche == TOUCHE_BAS)
+        dl = +1;
+    else if (touche == TOUCHE_GAUCHE)
+        dc = -1;
+    else if (touche == TOUCHE_DROITE)
+        dc = +1;
+    else
+        return RES_OK; /* not a known key */
 
-    derniere_dl = dl;                         /* remember the direction */
+    derniere_dl = dl; /* remember the direction */
     derniere_dc = dc;
 
     return deplacer_snoopy(partie, dl, dc);
 }
-
 
 /* ---------------------------------------------------------------------
  * gerer_mort
@@ -598,7 +638,6 @@ void gerer_mort(Partie *partie)
         recommencer_niveau(partie);
     }
 }
-
 
 /* ---------------------------------------------------------------------
  * niveau_suivant
@@ -652,7 +691,6 @@ void niveau_suivant(Partie *partie)
     preparer_niveau(partie, avec_balle);
 }
 
-
 /* ---------------------------------------------------------------------
  * recommencer_niveau
  * Reloads the current level from the start after a lost life: grid,
@@ -671,7 +709,6 @@ void recommencer_niveau(Partie *partie)
     reinitialiser_niveau(partie);
     preparer_niveau(partie, avec_balle);
 }
-
 
 /* ---------------------------------------------------------------------
  * lire_nom
@@ -692,15 +729,15 @@ static void lire_nom(char *dest, int taille)
     {
         c = _getch();
 
-        if (c == 0 || c == 0xE0)             /* special key: ignore it */
+        if (c == 0 || c == 0xE0) /* special key: ignore it */
         {
             _getch();
         }
-        else if (c == '\r')                  /* ENTER: stop */
+        else if (c == '\r') /* ENTER: stop */
         {
             break;
         }
-        else if (c == '\b')                  /* BACKSPACE */
+        else if (c == '\b') /* BACKSPACE */
         {
             if (longueur > 0)
             {
@@ -727,7 +764,6 @@ static void lire_nom(char *dest, int taille)
         strcpy(dest, "JOUEUR");
     }
 }
-
 
 /* ---------------------------------------------------------------------
  * fin_de_partie
