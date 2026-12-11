@@ -66,6 +66,7 @@
 #define TOUCHE_CASSER 'c' /* casse le bloc devant Snoopy */
 #define TOUCHE_PAUSE 'p'
 #define TOUCHE_SAUVER 's'
+#define TOUCHE_QUITTER '6'
 
 /* ---- Codes de retour partagés entre les modules ---- */
 /* deplacer_snoopy */
@@ -78,5 +79,5 @@
 #define RES_VIE_PERDUE 11
 #define RES_SAUVEGARDE 12
 #define RES_GAME_OVER 13
-
+#define RES_QUITTER 14
 #endif

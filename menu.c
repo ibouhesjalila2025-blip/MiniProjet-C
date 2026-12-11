@@ -31,14 +31,13 @@
  * Private helper functions (static = only visible inside menu.c).
  * They are NOT in menu.h, so no public prototype is changed.
  * --------------------------------------------------------------------- */
-static int  lire_caractere(void);
+static int lire_caractere(void);
 static void attendre_touche(void);
 static void lire_texte(char *dest, int taille);
 static void demarrer_partie(int numero_niveau);
 static void option_charger_partie(void);
 static void option_mot_de_passe(void);
 static void option_scores(void);
-
 
 /* ---------------------------------------------------------------------
  * lire_caractere
@@ -54,12 +53,11 @@ static int lire_caractere(void)
 
     if (c == 0 || c == 0xE0)
     {
-        _getch();      /* throw away the second code */
+        _getch(); /* throw away the second code */
         return 0;
     }
     return c;
 }
-
 
 /* ---------------------------------------------------------------------
  * attendre_touche
@@ -71,7 +69,6 @@ static void attendre_touche(void)
     printf("\nAppuyez sur une touche pour continuer...");
     lire_caractere();
 }
-
 
 /* ---------------------------------------------------------------------
  * lire_texte
@@ -93,30 +90,29 @@ static void lire_texte(char *dest, int taille)
     {
         c = lire_caractere();
 
-        if (c == '\r')                         /* ENTER: stop */
+        if (c == '\r') /* ENTER: stop */
         {
             break;
         }
-        else if (c == '\b')                    /* BACKSPACE: erase one letter */
+        else if (c == '\b') /* BACKSPACE: erase one letter */
         {
             if (longueur > 0)
             {
                 longueur--;
-                printf("\b \b");               /* go back, blank it, go back */
+                printf("\b \b"); /* go back, blank it, go back */
             }
         }
         else if (c >= 32 && c < 127 && longueur < taille - 1)
         {
-            c = toupper(c);                    /* "snoopy2" becomes "SNOOPY2" */
+            c = toupper(c); /* "snoopy2" becomes "SNOOPY2" */
             dest[longueur++] = (char)c;
             putchar(c);
         }
     }
 
-    dest[longueur] = '\0';                     /* end of the C string */
+    dest[longueur] = '\0'; /* end of the C string */
     putchar('\n');
 }
-
 
 /* ---------------------------------------------------------------------
  * afficher_menu
@@ -142,7 +138,6 @@ void afficher_menu(void)
     printf("  Votre choix (1 a 6) : ");
 }
 
-
 /* ---------------------------------------------------------------------
  * lire_choix
  * Waits for the player to press a key from '1' to '6'.
@@ -158,9 +153,8 @@ int lire_choix(void)
         c = lire_caractere();
     } while (c < '1' || c > '6');
 
-    return c - '0';       /* '3' (code 51) becomes the number 3 */
+    return c - '0'; /* '3' (code 51) becomes the number 3 */
 }
-
 
 /* ---------------------------------------------------------------------
  * afficher_regles
@@ -189,9 +183,9 @@ void afficher_regles(void)
     printf("  Touches (sans ENTER) :\n");
     printf("    Haut : %c   Bas : %c   Gauche : %c   Droite : %c\n",
            TOUCHE_HAUT, TOUCHE_BAS, TOUCHE_GAUCHE, TOUCHE_DROITE);
-    printf("    Casser un bloc : %c   Pause : %c   Sauvegarder : %c\n\n",
+    printf("    Casser un bloc : %c   Pause : %c   Sauvegarder : %c\n",
            TOUCHE_CASSER, TOUCHE_PAUSE, TOUCHE_SAUVER);
-
+    printf("    6 : retour au menu sans sauvegarder\n\n");
     printf("  Les elements du jeu :\n");
     printf("    %c Snoopy, c'est vous\n", caractere_de_case(CASE_SNOOPY));
     printf("    %c La balle : elle rebondit sur les bords et traverse les blocs.\n",
@@ -212,7 +206,6 @@ void afficher_regles(void)
 
     attendre_touche();
 }
-
 
 /* ---------------------------------------------------------------------
  * afficher_gameover
@@ -237,7 +230,6 @@ void afficher_gameover(const Partie *partie)
     attendre_touche();
 }
 
-
 /* ---------------------------------------------------------------------
  * afficher_victoire
  * Shows the victory screen (all levels finished) with the total score,
@@ -261,7 +253,6 @@ void afficher_victoire(const Partie *partie)
     attendre_touche();
 }
 
-
 /* ---------------------------------------------------------------------
  * quitter
  * Option 6: puts the console colours back to normal, says goodbye and
@@ -274,7 +265,6 @@ void quitter(void)
     printf("\n  A bientot !\n\n");
     exit(EXIT_SUCCESS);
 }
-
 
 /* ---------------------------------------------------------------------
  * demarrer_partie
@@ -292,7 +282,7 @@ static void demarrer_partie(int numero_niveau)
 
     if (partie.etat == ETAT_JEU)
     {
-        jouer_partie(&partie);       /* returns when the game is over */
+        jouer_partie(&partie); /* returns when the game is over */
     }
     else
     {
@@ -301,7 +291,6 @@ static void demarrer_partie(int numero_niveau)
         attendre_touche();
     }
 }
-
 
 /* ---------------------------------------------------------------------
  * option_charger_partie
@@ -342,7 +331,6 @@ static void option_charger_partie(void)
     jouer_partie(&partie);
 }
 
-
 /* ---------------------------------------------------------------------
  * option_mot_de_passe
  * Option 4: asks for a password. niveau_depuis_mdp() returns the level
@@ -370,7 +358,6 @@ static void option_mot_de_passe(void)
     demarrer_partie(numero);
 }
 
-
 /* ---------------------------------------------------------------------
  * option_scores
  * Option 5: shows the best scores table, then waits for a key.
@@ -381,7 +368,6 @@ static void option_scores(void)
     afficher_scores();
     attendre_touche();
 }
-
 
 /* ---------------------------------------------------------------------
  * lancer_menu
@@ -401,13 +387,24 @@ void lancer_menu(void)
 
         switch (choix)
         {
-            case 1: afficher_regles();        break;
-            case 2: demarrer_partie(1);       break;   /* new game: level 1 */
-            case 3: option_charger_partie();  break;
-            case 4: option_mot_de_passe();    break;
-            case 5: option_scores();          break;
-            case 6: quitter();                break;
+        case 1:
+            afficher_regles();
+            break;
+        case 2:
+            demarrer_partie(1);
+            break; /* new game: level 1 */
+        case 3:
+            option_charger_partie();
+            break;
+        case 4:
+            option_mot_de_passe();
+            break;
+        case 5:
+            option_scores();
+            break;
+        case 6:
+            quitter();
+            break;
         }
     }
 }
-

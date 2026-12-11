@@ -37,12 +37,12 @@
  * une case de console est 2 fois plus haute que large, ca rend le plateau plus carre. */
 
 /* ---- Caracteres du cadre et de la barre (page de code 850) ---- */
-#define CADRE_HG 0xC9 /* coin haut gauche  */
-#define CADRE_HD 0xBB /* coin haut droit   */
-#define CADRE_BG 0xC8 /* coin bas gauche   */
-#define CADRE_BD 0xBC /* coin bas droit    */
-#define CADRE_H 0xCD  /* trait horizontal  */
-#define CADRE_V 0xBA  /* trait vertical    */
+#define CADRE_HG 0xC9         /* coin haut gauche  */
+#define CADRE_HD 0xBB         /* coin haut droit   */
+#define CADRE_BG 0xC8         /* coin bas gauche   */
+#define CADRE_BD 0xBC         /* coin bas droit    */
+#define CADRE_H 0xCD          /* trait horizontal  */
+#define CADRE_V 0xBA          /* trait vertical    */
 #define CAR_BARRE_PLEINE 0xDB /* unite de temps restante */
 #define CAR_BARRE_VIDE 0xB0   /* unite de temps ecoulee  */
 
@@ -286,10 +286,15 @@ void afficher_touches(void)
            toupper((unsigned char)TOUCHE_HAUT), toupper((unsigned char)TOUCHE_BAS),
            toupper((unsigned char)TOUCHE_GAUCHE), toupper((unsigned char)TOUCHE_DROITE));
 
-    aller_a(LIGNE_TOUCHES + 1, MARGE_GAUCHE);
-    printf("%c : casser le bloc devant Snoopy   %c : pause   %c : sauvegarder",
-           toupper((unsigned char)TOUCHE_CASSER), toupper((unsigned char)TOUCHE_PAUSE),
-           toupper((unsigned char)TOUCHE_SAUVER));
+    aller_a(LIGNE_TOUCHES + 2, MARGE_GAUCHE);
+    printf("%c : Casser un bloc       %c : Pause",
+           toupper((unsigned char)TOUCHE_CASSER),
+           toupper((unsigned char)TOUCHE_PAUSE));
+
+    aller_a(LIGNE_TOUCHES + 3, MARGE_GAUCHE);
+    printf("%c : Sauvegarder          %c : Menu",
+           toupper((unsigned char)TOUCHE_SAUVER),
+           toupper((unsigned char)TOUCHE_QUITTER));
 }
 
 void afficher_timer(const Timer *timer)
